@@ -1,0 +1,69 @@
+import java.util.*;
+
+class Job {
+    char id;
+    int deadline;
+    int profit;
+
+    Job(char id, int deadline, int profit) {
+        this.id = id;
+        this.deadline = deadline;
+        this.profit = profit;
+    }
+}
+
+public class JobSequencingSimple {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of jobs: ");
+        int n = sc.nextInt();
+        Job[] jobs = new Job[n];
+
+        for (int i = 0; i < n; i++) {
+            System.out.print("Enter Job id, deadline, profit: ");
+            char id = sc.next().charAt(0);
+            int deadline = sc.nextInt();
+            int profit = sc.nextInt();
+            jobs[i] = new Job(id, deadline, profit);
+        }
+
+        // Step 1: Sort jobs by profit (high → low)
+        Arrays.sort(jobs, (a, b) -> b.profit - a.profit);
+
+        // Step 2: Find maximum deadline
+        int maxDeadline = 0;
+        for (Job job : jobs) {
+            if (job.deadline > maxDeadline)
+                maxDeadline = job.deadline;
+        }
+
+        // Step 3: Create time slots
+        char[] result = new char[maxDeadline];
+        boolean[] slot = new boolean[maxDeadline];
+        Arrays.fill(result, '-'); // empty slots
+
+        int totalProfit = 0;
+
+        // Step 4: Assign each job to the latest free slot before its deadline
+        for (Job job : jobs) {
+            for (int j = job.deadline - 1; j >= 0; j--) {
+                if (!slot[j]) {
+                    result[j] = job.id;
+                    slot[j] = true;
+                    totalProfit += job.profit;
+                    break;
+                }
+            }
+        }
+
+        // Step 5: Display result
+        System.out.print("Job Sequence: ");
+        for (char c : result) {
+            if (c != '-') System.out.print(c + " ");
+        }
+        System.out.println("\nTotal Profit: " + totalProfit);
+
+        sc.close();
+    }
+}

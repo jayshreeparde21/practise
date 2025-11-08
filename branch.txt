@@ -1,0 +1,92 @@
+import java.util.*;
+
+class Node {
+    int level, profit, weight;
+    double bound;
+}
+
+public class KnapsackBnB {
+    static int maxProfit = 0;
+
+    static double bound(Node u, int n, int W, int[] wt, int[] val) {
+        if(u.weight >= W) return 0;
+        double profitBound = u.profit;
+        int j = u.level + 1;
+        int totalWeight = u.weight;
+
+        while(j<n && totalWeight + wt[j] <= W){
+            totalWeight += wt[j];
+            profitBound += val[j];
+            j++;
+        }
+        if(j<n){
+            profitBound += (double) val[j] / wt[j] * (W-totalWeight);
+        }
+        return profitBound;
+    }
+
+    public static void main(String[] args){
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of items: ");
+        int n = sc.nextInt();
+        int[] wt = new int[n];
+        int[] val = new int[n];
+
+        for(int i=0;i<n;i++){
+            System.out.print("Enter weight & value of item "+(i+1)+": ");
+            wt[i]=sc.nextInt();
+            val[i]=sc.nextInt();
+        }
+
+        System.out.print("Enter bag capacity: ");
+        int W = sc.nextInt();
+
+        Integer[] idx = new Integer[n];
+        for(int i=0;i<n;i++) idx[i]=i;
+
+        Arrays.sort(idx, (a,b)-> (double)val[b]/wt[b] > (double)val[a]/wt[a] ? 1 : -1);
+
+        int[] sortedW = new int[n];
+        int[] sortedV = new int[n];
+        for(int i=0;i<n;i++){
+            sortedW[i]=wt[idx[i]];
+            sortedV[i]=val[idx[i]];
+        }
+
+        Queue<Node> Q = new LinkedList<>();
+        Node u = new Node();
+        Node v = new Node();
+        u.level = -1;
+        u.profit=0;
+        u.weight=0;
+        u.bound = bound(u,n,W,sortedW,sortedV);
+        Q.add(u);
+
+        maxProfit = 0;
+        while(!Q.isEmpty()){
+            u = Q.poll();
+            if(u.level == n-1) continue;
+
+            v.level = u.level + 1;
+            v.weight = u.weight + sortedW[v.level];
+            v.profit = u.profit + sortedV[v.level];
+
+            if(v.weight <= W && v.profit > maxProfit) maxProfit = v.profit;
+
+            v.bound = bound(v,n,W,sortedW,sortedV);
+            if(v.bound > maxProfit) Q.add(new Node(){{
+                level=v.level; weight=v.weight; profit=v.profit; bound=v.bound;
+            }});
+
+            v.weight = u.weight;
+            v.profit = u.profit;
+            v.bound = bound(v,n,W,sortedW,sortedV);
+            if(v.bound > maxProfit) Q.add(new Node(){{
+                level=v.level; weight=v.weight; profit=v.profit; bound=v.bound;
+            }});
+        }
+
+        System.out.println("Maximum Profit (Branch&Bound) = " + maxProfit);
+    }
+}

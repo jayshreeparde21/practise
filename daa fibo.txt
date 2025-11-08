@@ -1,0 +1,41 @@
+import java.util.*;
+
+public class FibonacciSimple {
+    static int recSteps = 0;
+    static int itrSteps = 0;
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter n: ");
+        int n = sc.nextInt();
+
+        int recAns = fibRec(n);
+        int itrAns = fibItr(n);
+
+        System.out.println("Fibonacci Recursion: " + recAns);
+        System.out.println("Fibonacci Recursion Steps: " + recSteps);
+        System.out.println("Fibonacci Iteration: " + itrAns);
+        System.out.println("Fibonacci Iteration Steps: " + itrSteps);
+    }
+
+    // recursion method
+    static int fibRec(int n) {
+        recSteps++;
+        if(n<=1) return n;
+        return fibRec(n-1) + fibRec(n-2);
+    }
+
+    // iteration method
+    static int fibItr(int n) {
+        if(n<=1) return n;
+        int a = 0, b = 1, c = 0;
+        for(int i=2;i<=n;i++) {
+            c = a + b;
+            a = b;
+            b = c;
+            itrSteps++;
+        }
+        return b;
+    }
+}
